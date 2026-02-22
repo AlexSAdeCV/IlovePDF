@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Herramienta PDF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded-xl shadow-lg text-center w-96">
+        
+        <h1 id="titulo-herramienta" class="text-2xl font-bold text-indigo-600 mb-6">Cargando...</h1>
+        
+        <form id="formulario-pdf" action="" method="POST" enctype="multipart/form-data" class="flex flex-col gap-4">
+            <input type="file" id="archivo" name="documentosPdf" accept="application/pdf" multiple required 
+                   class="border border-gray-300 p-2 rounded cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+            
+            <button type="submit" class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded shadow hover:bg-indigo-700 transition-colors">
+                Procesar
+            </button>
+        </form>
+
+        <a href="/" class="text-sm text-gray-500 mt-4 inline-block hover:underline">Volver al inicio</a>
+    </div>
+
+    <script>
+        // 1. Leemos la URL
+        const parametros = new URLSearchParams(window.location.search);
+        const accion = parametros.get('accion');
+        const titulo = parametros.get('titulo');
+
+        // 2. Seleccionamos los elementos usando su ID
+        const elementoTitulo = document.querySelector('#titulo-herramienta');
+        const elementoFormulario = document.querySelector('#formulario-pdf');
+
+        // 3. Modificamos los elementos con los datos de la URL
+        if (titulo && accion) {
+            // Actualizamos el texto del título
+            elementoTitulo.textContent = titulo;
+            
+            // Aquí necesitamos cambiar la ruta a la que apunta el formulario
+            elementoFormulario.action= '/' + accion;
+            // Usamos el operador || que significa "o"
+            if (accion === 'dividir' || accion === 'ordenar') {
+                const inputArchivo = document.querySelector('#archivo');
+                inputArchivo.removeAttribute('multiple');
+                const inputPaginas = document.createElement('input');
+                inputPaginas.type = 'text';
+                // Cambiamos el placeholder según la acción
+                inputPaginas.placeholder = accion === 'dividir' ? 'Páginas a extraer (ej. 1, 3)' : 'Nuevo orden (ej. 3, 1, 2, 4)';
+                inputPaginas.required = true;
+                inputPaginas.name = 'paginas'; // Usamos el mismo nombre para el backend
+                inputPaginas.className = 'border border-gray-300 p-2 rounded mb-4';
+                
+                const boton = elementoFormulario.querySelector('button');
+                elementoFormulario.insertBefore(inputPaginas, boton);
+            }
+        }
+    </script>
+</body>
+</html>
