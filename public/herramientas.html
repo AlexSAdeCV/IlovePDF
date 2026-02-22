@@ -57,5 +57,66 @@
             }
         }
     </script>
+
+    <script>
+        // 1. Declaramos la variable para la URL fuera de la función
+        let pdfUrl = null;
+
+        // 2. Aquí va la función principal
+        async function procesarFormulario(evento) {
+            evento.preventDefault();
+            
+            const formulario = evento.target;
+            const formData = new FormData(formulario);
+            
+            // Obtenemos la acción (unir, dividir, etc.) de la URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const accion = urlParams.get('instruccion');
+
+            try {
+                const respuesta = await fetch(`/pdf/${accion}`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (respuesta.ok) {
+                    const blob = await respuesta.blob();
+                    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+                    pdfUrl = URL.createObjectURL(blob);
+                    
+                    // Mostramos los botones de éxito
+                    document.getElementById('contenedor-resultado').classList.remove('hidden');
+                } else {
+                    alert("Error en el servidor al procesar el PDF.");
+                }
+            } catch (error) {
+                console.error("Error en la petición:", error);
+            }
+        }
+
+        // 3. ¡IMPORTANTE! Debemos "escuchar" cuando se envíe el formulario
+        // Asegúrate de que tu etiqueta <form> tenga id="miFormulario"
+        document.getElementById('formulario-dinamico').addEventListener('submit', procesarFormulario);
+
+        // Aquí puedes pegar las otras dos funciones (verPreview y descargarPdf)
+        function verPreview() {
+            if (pdfUrl) {
+                // Abre el PDF en una pestaña nueva del navegador
+                window.open(pdfUrl, '_blank');
+            }
+        }
+
+        function descargarPdf() {
+            if (pdfUrl) {
+                const link = document.createElement('a');
+                link.href = pdfUrl;
+                link.download = 'mi-archivo-procesado.pdf'; // Nombre que tendrá el archivo
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+    </script>
+</body>
 </body>
 </html>
